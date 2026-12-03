@@ -1,0 +1,5 @@
+[
+  {"text":"Please send me more information about your product.","expected":"more_information"},
+  {"text":"Please remove me from your mailing list.","expected":"unsubscribe"},
+  {"text":"We are not interested, thank you.","expected":"not_interested"}
+]
