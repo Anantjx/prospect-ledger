@@ -1,0 +1,8 @@
+# Independent offline/network verification
+
+The loopback client and static audit do not prove what Ollama or its child processes do. On Windows, configure `OLLAMA_NO_CLOUD=1` in the environment of the Ollama **server**, restart the server, and check its logs for `Ollama cloud disabled: true` as described in the [official FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx). Inspect `ollama list` and the selected local model digest. This is a safeguard, not an attestation of every custom model.
+
+1. Prepare all files while online. Disconnect Wi-Fi/Ethernet or apply audited outbound firewall rules, retaining loopback. Do not enable optional public collection during the offline test.
+2. Use a host-level packet capture such as Wireshark/Npcap or Windows Packet Monitor across **all active interfaces**, including loopback, and record the capture settings and start/stop times. Capture DNS, TCP and UDP; inspect all destinations, not only Python. Use Windows Resource Monitor or `Get-NetTCPConnection -State Established` and process IDs to correlate connections to Python, Ollama and child processes. Packet capture and firewall visibility have limits; disclose them.
+3. Run the acceptance script and inspect `report.json` and actual inference logs. Verify only expected loopback inference traffic and no unexpected outbound traffic for the entire time window. Preserve capture, machine setup and results; do not include private prospect data in a public repository.
+4. In the UI, stop Ollama, queue an AI task, confirm it stays queued, and perform a deterministic import. Restart Ollama; inspect the actual task and inference log until completion. Record timestamps and errors. This is not automated by the script.
