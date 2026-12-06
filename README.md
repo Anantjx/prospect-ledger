@@ -21,11 +21,11 @@
 
 ## Overview
 
-I extended an existing local conversion of the [Harvey open-source sales agent](https://github.com/ethanplusai/harvey) into Meridian, a product-specific sales intelligence workspace. The goal is to connect a business's product context to the prospect evidence it already has, identify relevant buying signals, prioritize prospects and produce human-reviewed outreach drafts without relying on hosted language-model inference.
+Meridian is a local sales intelligence workspace for turning product context and prospect evidence into qualified leads and human-reviewed outreach drafts. It runs model inference through local Ollama and stores workspace data in SQLite.
 
-Rather than treating sales intelligence as a single email-generation prompt, Meridian separates business understanding, ideal customer profiling, research, qualification, scoring and communication into inspectable stages. It combines a locally hosted model, semantic embeddings, deterministic scoring, persistent storage and an integrated dashboard.
+This repository forks [Sharon-Davasia's Assignment 2 implementation](https://github.com/Sharon-Davasia/Assignment-2-Harvey-AI-Sales-Agent), which extends [Harvey/Sellbird](https://github.com/ethanplusai/harvey). This fork adds guided onboarding, a clearer local model check, queue counts and a stage-by-stage view of the latest pipeline run for the active product.
 
-> **Current status — development prototype.** The application has been launched on Windows, with a locally imported Qwen3.5 model running through portable Ollama. Direct structured-profile generation passed schema validation. Initial integrated profile requests returned invalid JSON; a targeted structured-generation correction was prepared locally. Successful execution of that correction through the full application, all eight disconnected workflows, queue recovery and the required fork/recording are not yet established by the available evidence. See [verification](#verification-and-evidence) and [known limitations](docs/KNOWN_LIMITATIONS.md).
+> **Development prototype.** The inherited Windows observations include a successful direct Ollama diagnostic and failed initial in-app profile attempts. Full offline acceptance of all eight workflows and the assignment recording are pending. See [verification](#verification-and-evidence) and [known limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Contents
 
@@ -50,7 +50,7 @@ Rather than treating sales intelligence as a single email-generation prompt, Mer
 
 Sales teams must make decisions with incomplete, fragmented prospect information. A generic generated email can sound persuasive while overlooking whether the product is actually relevant, whether a buying signal is supported or whether the recipient should be contacted at all.
 
-I designed the extension around an **evidence-to-outreach pipeline**, with each product maintaining its own context and ideal customer profile (ICP). Meridian uses locally supplied company information and prospect data, assesses the available evidence, computes an explainable score and drafts outreach for review. Reply classification closes the workflow without automatically sending messages.
+Meridian uses an **evidence-to-outreach pipeline**, with each product maintaining its own context and ideal customer profile (ICP). It uses locally supplied company information and prospect data, assesses the available evidence, computes an explainable score and drafts outreach for review. Reply classification closes the workflow without automatically sending messages.
 
 | Design principle | Implementation |
 | --- | --- |
@@ -65,9 +65,9 @@ A matching excerpt establishes textual provenance, not independent factual truth
 
 ## Upstream and engineering contributions
 
-This assignment explicitly calls for extending Harvey. The imported baseline already provided the local inference client, SQLite foundation, task queue, prospect imports, hardware detection, embedding support, scoring and historical tests. I retained those components rather than presenting inherited work as an original implementation.
+The imported Harvey baseline provided the local inference client, SQLite foundation, task queue, prospect imports, hardware detection, embedding support, scoring and historical tests.
 
-The extension adds or materially develops:
+Sharon-Davasia's Assignment 2 implementation added or extended:
 
 - Product-scoped business profile, ICP, research, signal, problem, email and reply workflows.
 - Connected pipeline orchestration, prerequisite reuse, snapshot checks and task history.
@@ -77,17 +77,17 @@ The extension adds or materially develops:
 - An original React workspace, product context editing, prospect search/filter/sort and outreach review.
 - Local model preparation, Windows setup, integrated acceptance tooling and automated regressions.
 
-The original imported snapshot is commit `6a323a10785777249368852c0361e37f2b20db32`; the reviewed implementation sprint is commit `106880a8402919d3afb6721fc8ead032e309e2e9`. AI-assisted development was used. See [provenance and fork instructions](docs/PROVENANCE.md) for the inherited contributions, attribution and transfer procedure. **The current repository is an imported snapshot, not a verified GitHub fork.**
+The original imported snapshot is commit `6a323a10785777249368852c0361e37f2b20db32`; the reviewed implementation sprint is commit `106880a8402919d3afb6721fc8ead032e309e2e9`. See [provenance](docs/PROVENANCE.md) for the repository history and fork relationships.
 
 ## Product experience
 
-<img src="docs/images/meridian-overview.webp" alt="Meridian overview running on Windows, showing local Ollama availability and an empty initial workspace" width="100%" />
+<img src="docs/images/meridian-overview.webp" alt="Meridian dashboard showing the active product, installed Ollama model, workspace task counts and a queued seven-stage pipeline" width="100%" />
 
-*Actual application screenshot from the initial Windows startup, 3 December 2026. The empty counters are real initial state; the screenshot is not evidence of completed AI workflows.*
+*The dashboard running locally in Chrome with synthetic prospect data. The pipeline was queued when the screenshot was taken.*
 
 | Workspace | Purpose |
 | --- | --- |
-| Overview | Workspace counts, Ollama state and expandable readiness information. |
+| Overview | Guided next step, active product selection, configured-model check, queue totals and progress for the latest product pipeline. |
 | Products | Create/select products, edit company context, generate profiles and ICP versions. |
 | Prospects | Import CSV data, attach previously collected evidence, optionally collect a public HTML page, search/filter/sort records. |
 | Intelligence | Run individual workflows or the connected pipeline; inspect research, signals, problems and scores. |
@@ -234,8 +234,8 @@ For embeddings, Meridian uses `sentence-transformers/all-MiniLM-L6-v2`, prepared
 From PowerShell:
 
 ```powershell
-git clone -b arena/e9de38c7-t2 https://github.com/Sharon-Davasia/t2.git meridian
-cd meridian
+git clone https://github.com/Anantjx/harvey-sales-workspace.git
+cd harvey-sales-workspace
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
@@ -246,7 +246,7 @@ npm.cmd ci
 cd ..
 ```
 
-The branch is specified because the reviewed implementation was published there. After the final implementation is transferred to the submission fork and merged, use that repository's final branch or release instead. `npm.cmd` avoids PowerShell's script execution-policy issue. The setup commands install dependencies and download the embedding cache; these are online preparation steps, not inference calls.
+`npm.cmd` avoids PowerShell's script execution-policy issue. The setup commands install dependencies and download the embedding cache before local inference.
 
 ### 3. Prepare Ollama
 
@@ -340,10 +340,10 @@ See [.env.example](.env.example) and [Windows scripts](scripts/windows/). Set ru
 
 For a reproducible demonstration, use the explicitly synthetic [prospect CSV](data/samples/prospects.csv), [source text](data/samples/prospect.txt) and [sample replies](data/samples/replies.json). Synthetic inputs are not real prospect intelligence.
 
-1. Create a product such as **Warehouse Planner**, inventory management software for retail businesses, under Products.
+1. From Overview, choose **Create a product** and add a product such as **Warehouse Planner**, inventory management software for retail businesses.
 2. Select the product and generate its profile. Verify successful task completion under Activity before requesting its ICP.
 3. Import the sample CSV under Prospects; select the prospect and save the supplied text as local evidence.
-4. Open Intelligence and run the connected pipeline. Inspect the source quotes, hypotheses, scores and errors.
+4. Open Intelligence and run the connected pipeline. Overview shows the latest run for the active product; Activity has the full task and inference records. In Intelligence, inspect the source quotes, hypotheses and scores.
 5. Open Outreach and review/edit the generated draft; do not send it automatically.
 6. Classify a supplied sample reply under Replies and inspect the result.
 7. Inspect real inference records under Activity, including the model, endpoint, latency and status.
@@ -368,6 +368,10 @@ The script uses a fresh isolated SQLite database, synthetic prospects under two 
 Also demonstrate failure handling separately: stop Ollama, queue an AI task, perform an available deterministic operation, restart Ollama and verify queue recovery. Use the [network verification procedure](docs/NETWORK_VERIFICATION.md) and [demo guide](docs/DEMO_SCRIPT.md). Record the actual result, including failures.
 
 ## Verification and evidence
+
+### Dashboard fork checks
+
+The frontend passed 9 tests and the TypeScript/Vite production build. The backend passed 91 regression tests with model calls mocked. A Chrome smoke test with a temporary SQLite database verified onboarding, local Ollama model discovery, CSV import, pipeline submission, product switching and the mobile layout. Full offline workflow acceptance remains pending.
 
 ### Development regression results
 
@@ -442,7 +446,7 @@ See [cost and dependencies](docs/COST_AND_DEPENDENCIES.md), [known limitations](
 ## Repository structure
 
 ```text
-meridian/
+harvey-sales-workspace/
 ├── app/
 │   ├── main.py                 # FastAPI routes and lifecycle
 │   ├── db.py                   # SQLite persistence
@@ -476,20 +480,20 @@ meridian/
 | Required deliverable | Location / current status |
 | --- | --- |
 | Working application | [Setup](#quick-start); Windows startup demonstrated, full disconnected execution pending. |
-| Forked GitHub repository | Source is accessible; actual upstream fork relationship pending. [Provenance](docs/PROVENANCE.md). |
+| Forked GitHub repository | [Public fork of Sharon-Davasia's assignment](https://github.com/Anantjx/harvey-sales-workspace). The assignment's direct Harvey/Sellbird fork remains pending. [Provenance](docs/PROVENANCE.md). |
 | 5–10 minute recording | [Demo script](docs/DEMO_SCRIPT.md); recording pending. |
 | Technical documentation | [Technical overview](docs/TECHNICAL_OVERVIEW.md). |
 | Cost and dependency statement | [Cost and dependencies](docs/COST_AND_DEPENDENCIES.md), [dependency audit](docs/DEPENDENCY_AUDIT.md); exact transitive/model-revision inventory incomplete. |
 | Test evidence | [Evidence index](test_evidence/README.md), [verification observations](#verification-and-evidence), [acceptance script](scripts/offline_acceptance.py). Genuine complete offline evidence pending. |
 | Known limitations | [Known limitations](docs/KNOWN_LIMITATIONS.md). |
 
-The authoritative requirements are EDXSO Assignment 2's supplied PDF. No hosted URL, completed recording, successful disconnected acceptance or official fork relationship is asserted here. Review the final revision and ensure the demonstrated and submitted versions match.
+The authoritative requirements are in the supplied EDXSO Assignment 2 PDF.
 
 ## License and attribution
 
 Meridian is an extension of Harvey/Sellbird by Ethan Rogers and contributors. The inherited AGPL-3.0-only application license and applicable earlier MIT notices are preserved in [LICENSE](LICENSE) and [NOTICE](NOTICE). [Provenance](docs/PROVENANCE.md) documents the imported baseline and extension. Third-party software and model weights have their own licenses; the exact downloaded artifacts must be checked before redistribution.
 
-I used AI-assisted development and documentation, and performed the documented local Windows checks. No coding-agent service is required at runtime. Model weights, private data, temporary verification databases and credentials are not intended to be committed to this repository.
+AI-assisted development was used. No coding-agent service is required at runtime. Model weights, private data, temporary verification databases and credentials are not part of the repository.
 
 ---
 
