@@ -20,7 +20,7 @@
 
 Prospect Ledger helps you research leads, record why you shortlisted or passed on each one, and export a shortlist for a specific product. Review decisions and notes are saved in local SQLite. Ollama powers the separate research and outreach drafting workflows.
 
-This is a standalone repository derived from Meridian, [Sharon-Davasia's Assignment 2 implementation](https://github.com/Sharon-Davasia/Assignment-2-Harvey-AI-Sales-Agent) of [Harvey/Sellbird](https://github.com/ethanplusai/harvey). Prospect Ledger adds the manual review workflow, per-product CSV exports and a new interface identity. See [provenance](docs/PROVENANCE.md) for the retained history and source credits.
+ Prospect Ledger adds the manual review workflow, per-product CSV exports and a new interface identity. See [provenance](docs/PROVENANCE.md) for the retained history and source credits.
 
 > **Development prototype.** The inherited Windows observations include a successful direct Ollama diagnostic and failed initial in-app profile attempts. Full offline acceptance of all eight workflows and the assignment recording are pending. See [verification](#verification-and-evidence) and [known limitations](docs/KNOWN_LIMITATIONS.md).
 
