@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "harvey-local-ai-sales-agent"
+name = "prospect-ledger"
 version = "0.1.0"
-description = "Meridian, an in-progress local sales intelligence extension of Harvey."
+description = "A local sales workspace for prospect research, review, and outreach drafting."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
@@ -36,6 +36,7 @@ dev = [
 ]
 
 [project.urls]
+Repository = "https://github.com/Anantjx/prospect-ledger"
 Upstream = "https://github.com/ethanplusai/harvey"
 
 [tool.setuptools.packages.find]

@@ -10,7 +10,7 @@ type OverviewProps = {
   status: Row;
   readiness: Row;
   latestRun?: Row;
-  navigate: (tab: 'Products' | 'Prospects' | 'Intelligence' | 'Activity') => void;
+  navigate: (tab: 'Products' | 'Prospects' | 'Review Board' | 'Intelligence' | 'Activity') => void;
 };
 
 function nextStep(productCount?: number, productName?: string, prospectCount?: number) {
@@ -89,14 +89,17 @@ export function Overview({productCount, prospectCount, productName, productSelec
   return <>
     <div className="eyebrow">LOCAL SALES INTELLIGENCE</div>
     <h1>Sales workspace</h1>
-    <p className="lede">Turn product context and prospect evidence into human-reviewed outreach.</p>
+    <p className="lede">Research prospects, record your decisions, and build a product-specific shortlist.</p>
     <div className="overview-grid">
       <section className="workspace-next">
         <small>NEXT STEP</small>
         <h2>{title}</h2>
         <p>{description}</p>
         {Boolean(productCount) && productSelection}
-        {tab && <button onClick={() => navigate(tab)}>{action}</button>}
+        {tab && <div className="actions">
+          <button onClick={() => navigate(tab)}>{action}</button>
+          {Boolean(prospectCount) && <button className="review-shortcut" onClick={() => navigate('Review Board')}>Open review board</button>}
+        </div>}
       </section>
       <section>
         <div className="overview-heading">

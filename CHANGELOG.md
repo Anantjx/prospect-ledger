@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to this fork are documented here.
+Notable changes to Prospect Ledger and its inherited baseline.
+
+## Prospect Ledger — 2026-12-06
+
+- Added a product-scoped review board with persistent statuses and operator notes.
+- Added shortlist CSV export with opt-out handling.
+- Introduced the Prospect Ledger identity and standalone repository.
 
 ## [Unreleased] — 2026-11-23
 

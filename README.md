@@ -1,9 +1,7 @@
 <div align="center">
-  <img src="frontend/public/meridian.svg" width="76" alt="Meridian logo" />
-  <h1>Meridian</h1>
-  <p><strong>Local Sales Intelligence</strong></p>
-  <p>Research intelligently. Qualify precisely.</p>
-  <p>Private by architecture. Intelligent by design.</p>
+  <img src="frontend/public/prospect-ledger.svg" width="76" alt="Prospect Ledger logo" />
+  <h1>Prospect Ledger</h1>
+  <p><strong>A local workspace for researching prospects and building a shortlist</strong></p>
   <p>
     <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-334155?style=flat-square&logo=python&logoColor=white" />
     <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-167D64?style=flat-square&logo=fastapi&logoColor=white" />
@@ -13,17 +11,16 @@
     <img alt="SQLite" src="https://img.shields.io/badge/SQLite-Local%20storage-334155?style=flat-square&logo=sqlite&logoColor=white" />
     <img alt="AGPL-3.0-only" src="https://img.shields.io/badge/License-AGPL--3.0--only-64748B?style=flat-square" />
   </p>
-  <p><a href="#quick-start">Quick start</a> · <a href="#system-architecture">Architecture</a> · <a href="#sales-workflow">Workflow</a> · <a href="#offline-acceptance">Offline acceptance</a> · <a href="#verification-and-evidence">Evidence</a></p>
-  <p>EDXSO AI Engineer Intern — Assignment 2: Harvey AI Sales Agent</p>
+  <p><a href="#quick-start">Quick start</a> · <a href="#review-board">Review board</a> · <a href="#system-architecture">Architecture</a> · <a href="#license-and-attribution">Attribution</a></p>
 </div>
 
 ---
 
 ## Overview
 
-Meridian is a local sales intelligence workspace for turning product context and prospect evidence into qualified leads and human-reviewed outreach drafts. It runs model inference through local Ollama and stores workspace data in SQLite.
+Prospect Ledger helps you research leads, record why you shortlisted or passed on each one, and export a shortlist for a specific product. Review decisions and notes are saved in local SQLite. Ollama powers the separate research and outreach drafting workflows.
 
-This repository forks [Sharon-Davasia's Assignment 2 implementation](https://github.com/Sharon-Davasia/Assignment-2-Harvey-AI-Sales-Agent), which extends [Harvey/Sellbird](https://github.com/ethanplusai/harvey). This fork adds guided onboarding, a clearer local model check, queue counts and a stage-by-stage view of the latest pipeline run for the active product.
+This is a standalone repository derived from Meridian, [Sharon-Davasia's Assignment 2 implementation](https://github.com/Sharon-Davasia/Assignment-2-Harvey-AI-Sales-Agent) of [Harvey/Sellbird](https://github.com/ethanplusai/harvey). Prospect Ledger adds the manual review workflow, per-product CSV exports and a new interface identity. See [provenance](docs/PROVENANCE.md) for the retained history and source credits.
 
 > **Development prototype.** The inherited Windows observations include a successful direct Ollama diagnostic and failed initial in-app profile attempts. Full offline acceptance of all eight workflows and the assignment recording are pending. See [verification](#verification-and-evidence) and [known limitations](docs/KNOWN_LIMITATIONS.md).
 
@@ -32,25 +29,26 @@ This repository forks [Sharon-Davasia's Assignment 2 implementation](https://git
 - [Problem and approach](#problem-and-approach)
 - [Upstream and engineering contributions](#upstream-and-engineering-contributions)
 - [Product experience](#product-experience)
+- [Review board](#review-board)
 - [System architecture](#system-architecture)
 - [Sales workflow](#sales-workflow)
 - [Multi-product intelligence and scoring](#multi-product-intelligence-and-scoring)
 - [Local inference and hardware](#local-inference-and-hardware)
 - [Technology stack](#technology-stack)
 - [Quick start](#quick-start)
-- [Using Meridian](#using-meridian)
+- [Using Prospect Ledger](#using-prospect-ledger)
 - [Offline acceptance](#offline-acceptance)
 - [Verification and evidence](#verification-and-evidence)
 - [Security, cost and limitations](#security-cost-and-limitations)
 - [Repository structure](#repository-structure)
-- [Assignment deliverables](#assignment-deliverables)
+- [Original assignment materials](#original-assignment-materials)
 - [License and attribution](#license-and-attribution)
 
 ## Problem and approach
 
 Sales teams must make decisions with incomplete, fragmented prospect information. A generic generated email can sound persuasive while overlooking whether the product is actually relevant, whether a buying signal is supported or whether the recipient should be contacted at all.
 
-Meridian uses an **evidence-to-outreach pipeline**, with each product maintaining its own context and ideal customer profile (ICP). It uses locally supplied company information and prospect data, assesses the available evidence, computes an explainable score and drafts outreach for review. Reply classification closes the workflow without automatically sending messages.
+The **evidence-to-outreach pipeline** uses each product's context and ideal customer profile (ICP) to assess prospect evidence, compute an explainable score and draft outreach. The review board gives operators a place to record their own decisions independently of those scores. Reply classification closes the workflow without automatically sending messages.
 
 | Design principle | Implementation |
 | --- | --- |
@@ -59,7 +57,7 @@ Meridian uses an **evidence-to-outreach pipeline**, with each product maintainin
 | Evidence before interpretation | Stored source text, quotation checks, relevance and uncertainty indicators. |
 | Explainable qualification | Deterministic weighted scoring with missing-component and partial-score indicators. |
 | Recoverable execution | Persistent SQLite queue, stage tracking and bounded retries for local model failures. |
-| Human oversight | Draft editing, copying and export; reply classification and basic opt-out suppression. |
+| Human oversight | Manual review statuses and notes, shortlist exports, draft editing and opt-out suppression. |
 
 A matching excerpt establishes textual provenance, not independent factual truth. Model interpretations and draft claims require review.
 
@@ -81,21 +79,30 @@ The original imported snapshot is commit `6a323a10785777249368852c0361e37f2b20db
 
 ## Product experience
 
-<img src="docs/images/meridian-overview.webp" alt="Meridian dashboard showing the active product, installed Ollama model, workspace task counts and a queued seven-stage pipeline" width="100%" />
+<img src="docs/images/prospect-ledger-review.webp" alt="Prospect Ledger review board showing status counts, a product filter and a shortlist CSV export" width="100%" />
 
-*The dashboard running locally in Chrome with synthetic prospect data. The pipeline was queued when the screenshot was taken.*
+*The review board running locally in Chrome with synthetic prospect data.*
 
 | Workspace | Purpose |
 | --- | --- |
 | Overview | Guided next step, active product selection, configured-model check, queue totals and progress for the latest product pipeline. |
 | Products | Create/select products, edit company context, generate profiles and ICP versions. |
 | Prospects | Import CSV data, attach previously collected evidence, optionally collect a public HTML page, search/filter/sort records. |
+| Review Board | Search and filter reviews, save statuses and notes, and export the active product's shortlist. |
 | Intelligence | Run individual workflows or the connected pipeline; inspect research, signals, problems and scores. |
 | Outreach | Generate, review, edit, copy or export local email drafts and inspect draft history. |
 | Replies | Classify sample replies, inspect reasoning and record opt-outs where applicable. |
 | Activity | Inspect persisted tasks, pipeline stages, model calls, latency, token measurements and errors. |
 
 The interface is intentionally local-first: application assets are bundled, not fetched from a CDN during use. The README technology badges above are GitHub presentation assets only, not application runtime dependencies.
+
+## Review board
+
+1. Create a product and import a CSV with a `company_name` column. The [sample CSV](data/samples/prospects.csv) works for a first run.
+2. Open **Review Board**, select the product, and click **Review** next to a company. Set its status to **New**, **In review**, **Shortlisted**, or **Passed**, add a note, and save.
+3. Filter by status, or search by company or role. **Export shortlist CSV** downloads shortlisted records for the active product. The export omits email addresses and excludes prospects with a recorded opt-out or suppression.
+
+The review board works without Ollama. Imported and older prospects start at **New**; personal decisions stay independent of AI qualification scores.
 
 ## System architecture
 
@@ -158,7 +165,7 @@ All eight assignment workflows are represented by integrated backend handlers an
 | 7 | Prospect scoring | Local embedding-based ICP similarity and deterministic weighted components. |
 | 8 | Reply classification | Label, reasoning, excerpt, estimated confidence and next action; basic opt-out handling. |
 
-Reply classification is separate from the seven-stage connected pipeline. A generated outreach draft is never automatically sent by Meridian.
+Reply classification is separate from the seven-stage connected pipeline. The app never sends generated outreach drafts automatically.
 
 ### Public research and local data
 
@@ -204,7 +211,7 @@ The Windows diagnostic used an imported Qwen3.5 4B GGUF. The successful direct s
 
 These are the existing recommendation tiers, not guaranteed fit or latency estimates. Actual requirements depend on quantization, available RAM/VRAM, context length and system overhead. CPU-only inference is possible. The detector uses RAM, CPU information and NVIDIA GPU information where available; coverage of other GPU types is limited.
 
-For embeddings, Meridian uses `sentence-transformers/all-MiniLM-L6-v2`, prepared explicitly while online. Runtime loading uses local files only. If the embedding cache is missing, the app must not invent vectors or silently call an external embedding service.
+For embeddings, Prospect Ledger uses `sentence-transformers/all-MiniLM-L6-v2`, prepared explicitly while online. Runtime loading uses local files only. If the embedding cache is missing, the app must not invent vectors or silently call an external embedding service.
 
 ## Technology stack
 
@@ -234,8 +241,8 @@ For embeddings, Meridian uses `sentence-transformers/all-MiniLM-L6-v2`, prepared
 From PowerShell:
 
 ```powershell
-git clone https://github.com/Anantjx/harvey-sales-workspace.git
-cd harvey-sales-workspace
+git clone https://github.com/Anantjx/prospect-ledger.git
+cd prospect-ledger
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
@@ -270,10 +277,10 @@ ollama list
 <details>
 <summary><strong>Alternative: portable Ollama and an existing GGUF (no duplicate model download)</strong></summary>
 
-Extract the complete official Windows ZIP into a dedicated temporary directory, for example `D:\Meridian-Ollama-Temp`. Start the portable server in its own PowerShell terminal:
+Extract the complete official Windows ZIP into a dedicated temporary directory, for example `D:\Prospect-Ledger-Ollama`. Start the portable server in its own PowerShell terminal:
 
 ```powershell
-cd D:\Meridian-Ollama-Temp
+cd D:\Prospect-Ledger-Ollama
 $env:OLLAMA_MODELS = "$PWD\models"
 $env:OLLAMA_NO_CLOUD = "1"
 $env:OLLAMA_HOST = "127.0.0.1:11434"
@@ -315,7 +322,7 @@ npm.cmd run dev
 
 | Service | URL |
 | --- | --- |
-| Meridian dashboard | http://127.0.0.1:5173 (or the printed Vite URL) |
+| Prospect Ledger dashboard | http://127.0.0.1:5173 (or the printed Vite URL) |
 | FastAPI documentation | http://127.0.0.1:8000/docs |
 | Ollama | http://127.0.0.1:11434 |
 
@@ -336,7 +343,7 @@ For Linux/macOS use `python3.11 -m venv .venv`, `.venv/bin/python`, `npm` and `e
 
 See [.env.example](.env.example) and [Windows scripts](scripts/windows/). Set runtime variables in the shell; do not assume a configuration file is loaded automatically.
 
-## Using Meridian
+## Using Prospect Ledger
 
 For a reproducible demonstration, use the explicitly synthetic [prospect CSV](data/samples/prospects.csv), [source text](data/samples/prospect.txt) and [sample replies](data/samples/replies.json). Synthetic inputs are not real prospect intelligence.
 
@@ -369,9 +376,9 @@ Also demonstrate failure handling separately: stop Ollama, queue an AI task, per
 
 ## Verification and evidence
 
-### Dashboard fork checks
+### Prospect Ledger checks
 
-The frontend passed 9 tests and the TypeScript/Vite production build. The backend passed 91 regression tests with model calls mocked. A Chrome smoke test with a temporary SQLite database verified onboarding, local Ollama model discovery, CSV import, pipeline submission, product switching and the mobile layout. Full offline workflow acceptance remains pending.
+The frontend passed 10 tests and the TypeScript/Vite production build. The backend passed 92 regression tests, including review persistence, product scoping and opt-out exclusion in the shortlist export. A Chrome smoke test verified saving and reloading notes, downloading a real shortlist, switching products and the mobile layout. Model-inference tests use mocks; full offline AI workflow acceptance remains pending.
 
 ### Development regression results
 
@@ -428,7 +435,7 @@ Static checks and mocked tests are useful regression evidence, not a substitute 
 
 ## Security, cost and limitations
 
-Meridian has no paid inference API, token-billing integration or cloud model fallback in the application runtime design. Local computing still consumes hardware, electricity, storage and time. Initial software and model downloads require internet. Public collection requires network access when explicitly invoked. Independent capture is needed to verify the actual server and runtime network behavior.
+Prospect Ledger has no paid inference API, token-billing integration or cloud model fallback in the application runtime design. Local computing still consumes hardware, electricity, storage and time. Initial software and model downloads require internet. Public collection requires network access when explicitly invoked. Independent capture is needed to verify the actual server and runtime network behavior.
 
 | Area | Important boundary |
 | --- | --- |
@@ -446,7 +453,7 @@ See [cost and dependencies](docs/COST_AND_DEPENDENCIES.md), [known limitations](
 ## Repository structure
 
 ```text
-harvey-sales-workspace/
+prospect-ledger/
 ├── app/
 │   ├── main.py                 # FastAPI routes and lifecycle
 │   ├── db.py                   # SQLite persistence
@@ -457,6 +464,7 @@ harvey-sales-workspace/
 │   ├── scoring.py              # Deterministic qualification
 │   ├── batch.py                # Import and scoring handlers
 │   ├── prospects.py            # Prospect data and local page storage
+│   ├── reviews.py              # Manual reviews and shortlist CSV exports
 │   ├── pipeline.py             # Connected workflow orchestration
 │   ├── queue_worker.py         # Persistent task processing
 │   ├── workflows/engine.py     # Structured sales intelligence workflows
@@ -475,12 +483,12 @@ harvey-sales-workspace/
 └── README.md
 ```
 
-## Assignment deliverables
+## Original assignment materials
 
 | Required deliverable | Location / current status |
 | --- | --- |
 | Working application | [Setup](#quick-start); Windows startup demonstrated, full disconnected execution pending. |
-| Forked GitHub repository | [Public fork of Sharon-Davasia's assignment](https://github.com/Anantjx/harvey-sales-workspace). The assignment's direct Harvey/Sellbird fork remains pending. [Provenance](docs/PROVENANCE.md). |
+| Repository history | [Source credits and repository lineage](docs/PROVENANCE.md). |
 | 5–10 minute recording | [Demo script](docs/DEMO_SCRIPT.md); recording pending. |
 | Technical documentation | [Technical overview](docs/TECHNICAL_OVERVIEW.md). |
 | Cost and dependency statement | [Cost and dependencies](docs/COST_AND_DEPENDENCIES.md), [dependency audit](docs/DEPENDENCY_AUDIT.md); exact transitive/model-revision inventory incomplete. |
@@ -491,14 +499,13 @@ The authoritative requirements are in the supplied EDXSO Assignment 2 PDF.
 
 ## License and attribution
 
-Meridian is an extension of Harvey/Sellbird by Ethan Rogers and contributors. The inherited AGPL-3.0-only application license and applicable earlier MIT notices are preserved in [LICENSE](LICENSE) and [NOTICE](NOTICE). [Provenance](docs/PROVENANCE.md) documents the imported baseline and extension. Third-party software and model weights have their own licenses; the exact downloaded artifacts must be checked before redistribution.
+Prospect Ledger builds on Meridian by Sharon-Davasia and Harvey/Sellbird by Ethan Rogers and contributors. The inherited AGPL-3.0-only application license and earlier MIT notices are preserved in [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party software and model weights have their own licenses.
 
 AI-assisted development was used. No coding-agent service is required at runtime. Model weights, private data, temporary verification databases and credentials are not part of the repository.
 
 ---
 
 <div align="center">
-  <strong>Meridian</strong><br />
-  From prospect evidence to meaningful outreach.<br />
-  Local by architecture. Human-reviewed by design.
+  <strong>Prospect Ledger</strong><br />
+  From prospect evidence to a reviewed shortlist.
 </div>

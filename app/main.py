@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from app import batch, db, hardware, llm_client, prospects, pipeline
+from app import batch, db, hardware, llm_client, prospects, pipeline, reviews
 from app.queue_worker import QueueWorker
 from app.workflows import engine
 
@@ -37,11 +37,12 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Harvey Local AI Sales Agent",
+    title="Prospect Ledger",
     version="0.1.0",
-    description="Local-only sales research and outreach backend. AI runs through local Ollama.",
+    description="Local sales research, prospect review and outreach drafting. AI runs through Ollama.",
     lifespan=lifespan,
 )
+app.include_router(reviews.router)
 
 
 class ProductCreate(BaseModel):

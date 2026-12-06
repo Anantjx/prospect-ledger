@@ -101,3 +101,36 @@ it('shows workspace queue totals and keeps the latest pipeline scoped to the act
   expect(screen.getByRole('heading', {name: 'Local activity'})).toBeTruthy();
   expect((screen.getByLabelText('Active product') as HTMLSelectElement).value).toBe('2');
 });
+
+it('saves a prospect review and resets the review board when changing products', async () => {
+  let row = {id: 11, company_name: 'Northstar', review_status: 'new', review_notes: ''};
+  const updatePath = '/products/1/prospects/11/review';
+  const mock = vi.spyOn(client, 'api').mockImplementation(async (path, init) => {
+    if (path === '/products') return [{id: 1, name: 'Alpha'}, {id: 2, name: 'Beta'}];
+    if (path === '/products/1/prospects') return [row];
+    if (path === updatePath) {
+      const payload = JSON.parse(String(init?.body));
+      row = {...row, review_status: payload.status, review_notes: payload.notes};
+      return payload;
+    }
+    return path === '/readiness' || path === '/status' || path.endsWith('/intelligence') ? {} : [];
+  });
+
+  render(<App/>);
+  fireEvent.click(screen.getByRole('button', {name: 'Review Board'}));
+  await screen.findByRole('option', {name: 'Alpha'});
+  fireEvent.change(screen.getByLabelText('Active product'), {target: {value: '1'}});
+  fireEvent.click(await screen.findByRole('button', {name: 'Review Northstar'}));
+  const review = within(screen.getByRole('form', {name: 'Review Northstar'}));
+  fireEvent.change(review.getByLabelText('Review status'), {target: {value: 'shortlisted'}});
+  fireEvent.change(review.getByLabelText('Review notes'), {target: {value: 'Qualified after research'}});
+  fireEvent.click(review.getByRole('button', {name: 'Save review'}));
+  await screen.findByText('Review saved.');
+  expect(mock).toHaveBeenCalledWith(updatePath, expect.objectContaining({method: 'PUT', body: JSON.stringify({status: 'shortlisted', notes: 'Qualified after research'})}));
+  expect(screen.getByRole('link', {name: 'Export shortlist CSV'}).getAttribute('href')).toBe('/api/products/1/shortlist.csv');
+
+  fireEvent.change(screen.getByLabelText('Active product'), {target: {value: '2'}});
+  await screen.findByText('No prospects to review');
+  expect(screen.queryByRole('form', {name: 'Review Northstar'})).toBeNull();
+  expect(screen.queryByRole('link', {name: 'Export shortlist CSV'})).toBeNull();
+});

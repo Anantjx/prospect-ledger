@@ -4,6 +4,11 @@ ADDITIONS = {
  'pipeline_runs': {'context_hash': "TEXT NOT NULL DEFAULT ''", 'source_hash': "TEXT NOT NULL DEFAULT ''", 'icp_id': 'INTEGER'},
  'task_queue': {'next_attempt_at': 'TEXT'},
  'products': {'company_info': "TEXT NOT NULL DEFAULT ''"},
+ 'prospects': {
+     'review_status': "TEXT NOT NULL DEFAULT 'new' CHECK (review_status IN ('new', 'reviewing', 'shortlisted', 'passed'))",
+     'review_notes': "TEXT NOT NULL DEFAULT ''",
+     'review_updated_at': 'TEXT',
+ },
  'business_profiles': {'context_hash': "TEXT NOT NULL DEFAULT ''"},
  'icps': {'context_hash': "TEXT NOT NULL DEFAULT ''", 'profile_id': 'INTEGER'},
  'signals': {'relevance': "TEXT NOT NULL DEFAULT ''", 'source_hash': "TEXT NOT NULL DEFAULT ''", 'source_ref': "TEXT NOT NULL DEFAULT ''", 'observed_at': 'TEXT', 'icp_id': 'INTEGER', 'active': 'INTEGER NOT NULL DEFAULT 1'},
